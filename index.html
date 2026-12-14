@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b5d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>核医学マスター</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#123b5d;--blue:#176b9b;--bg:#f3f6f9;--card:#fff;--text:#18212b;--muted:#637282;--line:#dce4eb;--good:#18794e;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 18px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#d8e7f2;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}.panel,.question{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #102a4308}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}select,button{font:inherit}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:13px 15px;background:var(--blue);color:white;font-weight:700;width:100%;margin-top:12px}.btn.secondary{background:#e8eff5;color:var(--navy)}.btn:disabled{opacity:.45}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}.qmeta{font-size:12px;color:var(--muted);margin-bottom:8px}.qtitle{font-size:18px;line-height:1.55;font-weight:750;margin:0 0 14px}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}.choice input{margin-top:4px;accent-color:var(--blue)}.choice.selected{border-color:var(--blue);background:#eef7fc}
+.feedback{padding:13px;border-radius:10px;margin-top:12px;line-height:1.6}.correct{background:#e9f6ef;color:#145c3c}.incorrect{background:#fff0ef;color:#8c1d18}.explain{margin-top:12px;font-size:14px;line-height:1.7}.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<header><h1>核医学マスター</h1><p>核医学専門技師試験対策・個人学習用</p></header>
+<main>
+<section id="setup" class="panel">
+<h2 style="margin:0 0 8px;font-size:18px">問題演習</h2>
+<div class="row">
+<div><label for="field">分野</label><select id="field"><option value="all">すべて</option></select></div>
+<div><label for="level">難易度</label><select id="level"><option value="all">すべて</option><option>初級</option><option>中級</option><option>上級</option><option>超難問</option></select></div>
+</div>
+<div class="row">
+<div><label for="count">出題数</label><select id="count"><option>10</option><option>20</option><option>50</option><option>全問</option></select></div>
+<div><label for="mode">出題対象</label><select id="mode"><option value="all">すべての問題</option><option value="wrong">間違えた問題</option></select></div>
+</div>
+<button class="btn" id="start">演習を開始</button>
+<p class="small">※収録問題はサンプルです。臨床判断には使用せず、学習用として利用してください。</p>
+</section>
+<section id="quiz" class="hidden">
+<div class="panel"><div class="stat"><span>進捗</span><strong id="progress">1 / 10</strong></div><div class="stat"><span>正解数</span><strong id="score">0</strong></div></div>
+<div class="question">
+<div class="qmeta" id="meta"></div><h2 class="qtitle" id="question"></h2><div id="choices"></div>
+<button class="btn" id="answer">解答する</button><div id="feedback"></div>
+<button class="btn secondary hidden" id="next">次の問題</button>
+</div>
+<button class="btn secondary" id="quit">演習を終了</button>
+</section>
+<section id="result" class="panel hidden">
+<h2 style="margin-top:0">演習結果</h2><div id="resultText"></div>
+<button class="btn" id="retryWrong">間違えた問題を再挑戦</button><button class="btn secondary" id="home">設定に戻る</button>
+</section>
+<section class="panel" id="stats">
+<h3 style="margin:0 0 8px">学習記録</h3><div id="statsBody" class="small">まだ記録はありません。</div>
+<button class="btn secondary" id="export">学習記録をバックアップ</button>
+</section>
+</main><footer>核医学マスター / Personal Study PWA</footer>
+<script src="questions.js"></script>
+<script>
+const $=id=>document.getElementById(id);let pool=[],session=[],pos=0,score=0,wrongNow=[],answered=false;
+const saved=JSON.parse(localStorage.getItem('nm-master-stats')||'{"wrong":[],"total":0,"correct":0,"fields":{}}');
+const fields=[...new Set(QUESTIONS.map(q=>q.field))];fields.forEach(f=>{let o=document.createElement('option');o.value=f;o.textContent=f;$('field').append(o)});
+function show(id){['setup','quiz','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function updateStats(){$('statsBody').innerHTML=`累計 ${saved.correct}/${saved.total} 問正解（正答率 ${saved.total?Math.round(saved.correct/saved.total*100):0}%）<br>間違えた問題：${saved.wrong.length} 問`;}
+function start(onlyWrong=false){let selected=onlyWrong?saved.wrong.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean):QUESTIONS.filter(q=>($('field').value==='all'||q.field===$('field').value)&&($('level').value==='all'||q.level===$('level').value));
+if($('mode').value==='wrong'&&!onlyWrong)selected=selected.filter(q=>saved.wrong.includes(q.id));
+if(!selected.length){alert('条件に合う問題がありません。');return}
+selected=selected.sort(()=>Math.random()-.5);let n=$('count').value;session=n==='全問'?selected:selected.slice(0,Number(n));pos=0;score=0;wrongNow=[];show('quiz');render();}
+function render(){answered=false;let q=session[pos];$('progress').textContent=`${pos+1} / ${session.length}`;$('score').textContent=score;$('meta').textContent=`${q.field} ・ ${q.level} ・ ${q.type==='multi'?'複数選択':'単一選択'}`;$('question').textContent=q.question;$('choices').innerHTML='';
+q.choices.forEach((c,i)=>{let lab=document.createElement('label');lab.className='choice';lab.innerHTML=`<input type="${q.type==='multi'?'checkbox':'radio'}" name="answer" value="${i}"><span>${i+1}. ${c}</span>`;$('choices').append(lab)});
+$('feedback').innerHTML='';$('answer').classList.remove('hidden');$('next').classList.add('hidden');}
+function submit(){if(answered)return;let q=session[pos],picked=[...document.querySelectorAll('#choices input:checked')].map(x=>Number(x.value));if(!picked.length){alert('選択肢を選んでください。');return}answered=true;let ok=picked.sort().join(',')===q.answer.slice().sort().join(',');saved.total++;if(ok){score++;saved.correct++;}else{wrongNow.push(q.id);if(!saved.wrong.includes(q.id))saved.wrong.push(q.id);}
+saved.fields[q.field]??={total:0,correct:0};saved.fields[q.field].total++;if(ok)saved.fields[q.field].correct++;localStorage.setItem('nm-master-stats',JSON.stringify(saved));
+document.querySelectorAll('#choices input').forEach(x=>x.disabled=true);$('feedback').innerHTML=`<div class="feedback ${ok?'correct':'incorrect'}"><strong>${ok?'正解！':'不正解'}</strong><div>正解：${q.answer.map(i=>i+1).join('、')}</div><div class="explain">${q.explanation}</div>${q.choices.map((c,i)=>`<div class="explain"><b>${i+1}. ${c}</b><br>${q.choiceExplanations?.[i]||''}</div>`).join('')}</div>`;$('answer').classList.add('hidden');$('next').classList.remove('hidden');updateStats();}
+function next(){pos++;if(pos>=session.length){$('resultText').textContent=`${session.length}問中 ${score}問正解（${Math.round(score/session.length*100)}%）`;show('result');$('retryWrong').disabled=!wrongNow.length;}else render();}
+$('start').onclick=()=>start();$('answer').onclick=submit;$('next').onclick=next;$('quit').onclick=()=>show('setup');$('home').onclick=()=>show('setup');$('retryWrong').onclick=()=>{if(wrongNow.length){let ids=[...wrongNow];session=ids.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);pos=0;score=0;wrongNow=[];show('quiz');render();}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nuclear-medicine-study-backup.json';a.click();URL.revokeObjectURL(a.href)};
+updateStats();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
