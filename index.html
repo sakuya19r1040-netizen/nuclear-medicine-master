@@ -6,12 +6,13 @@
   <title>核医学クイズマスター</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
       --ok-bg: #ecfdf5;
       --ok-border: #10b981;
       --ng-bg: #fef2f2;
@@ -31,40 +32,92 @@
       margin: 0 auto;
       padding: 16px;
     }
-    header {
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 20px;
       margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    h1 {
+    /* 表紙（スタート画面） */
+    .cover-hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 16px;
+    }
+    .cover-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .cover-hero h1 {
       margin: 0 0 6px;
+      font-size: 1.5rem;
+      letter-spacing: 0.02em;
+    }
+    .cover-hero p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num {
       font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
     }
-    .sub {
+    .stat-label {
+      font-size: 0.76rem;
       color: var(--muted);
-      font-size: 0.88rem;
-      margin: 0 0 12px;
     }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
     select, button {
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 10px 12px;
       background: #fff;
       color: var(--text);
     }
+    select { width: 100%; }
     button {
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       transition: 0.15s ease;
     }
     button.primary {
@@ -73,38 +126,66 @@
       border-color: var(--primary);
     }
     button.primary:hover { background: var(--primary-hover); }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    button.full { width: 100%; padding: 13px; font-size: 1.02rem; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      padding: 4px;
+      font-size: 0.82rem;
+    }
+    /* クイズ画面 */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
       margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
     }
     .meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.8rem;
+      gap: 6px;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 10px;
     }
     .badge {
       background: #eef2ff;
       color: #3730a3;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .badge.multi {
       background: #fef3c7;
       color: #92400e;
     }
     .question {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 700;
       margin: 0 0 14px;
     }
@@ -119,10 +200,11 @@
       align-items: flex-start;
       text-align: left;
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       background: #fff;
+      font-weight: 500;
     }
     .opt.selected {
       border-color: var(--primary);
@@ -150,7 +232,8 @@
       background: #f8fafc;
     }
     .result-title {
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 1.02rem;
       margin-bottom: 6px;
     }
     .ok { color: #047857; }
@@ -158,41 +241,19 @@
     .opt-exp-list {
       margin: 10px 0 0;
       padding-left: 18px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .opt-exp-list li { margin-bottom: 4px; }
-    .stats {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>核医学クイズマスター</h1>
-      <p class="sub">単一選択・複数選択に対応した復習クイズ</p>
-      <div class="filters">
-        <select id="categoryFilter" aria-label="カテゴリー">
-          <option value="ALL">全カテゴリー</option>
-        </select>
-        <select id="modeFilter" aria-label="出題モード">
-          <option value="ALL">全問題</option>
-          <option value="WRONG">間違えた問題のみ</option>
-        </select>
-        <button id="resetStatsBtn" type="button">記録リセット</button>
-      </div>
-      <div class="stats" id="statsText"></div>
-    </header>
-
-    <main id="quizArea"></main>
-  </div>
+  <div class="wrap" id="app"></div>
 
   <script>
-    const STORAGE_KEY = "nm_quiz_progress_v1";
+    const STORAGE_KEY = "nm_quiz_progress_v2";
 
-    const DEFAULT_QUESTIONS = [
+    // ▼ 問題を追加したいときは、この配列の中に同じ形式で足してください ▼
+    const QUESTIONS = [
       {
         id: "NM001",
         category: "核医学物理",
@@ -347,18 +408,323 @@
           "誤り。酸素効果は損傷固定に関係する。"
         ],
         explanation: "OERは酸素の有無による同一生物学的効果に必要な線量比である。"
+      },
+      {
+        id: "NM008",
+        category: "放射線物理",
+        level: "初級",
+        multi: false,
+        question: "実効半減期 Teff、物理的半減期 Tp、生物学的半減期 Tb の関係式として正しいのはどれか。",
+        options: [
+          "1/Teff = 1/Tp + 1/Tb",
+          "Teff = Tp + Tb",
+          "Teff = Tp - Tb",
+          "1/Teff = 1/Tp - 1/Tb",
+          "Teff = (Tp + Tb) / 2"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。壊変定数と排泄定数の和になるため逆数の和で表される。",
+          "誤り。実効半減期はTpやTbより必ず短くなる。",
+          "誤り。誤った関係式である。",
+          "誤り。符号が異なる。",
+          "誤り。算術平均ではない。"
+        ],
+        explanation: "実効半減期 Teff = (Tp × Tb) / (Tp + Tb) であり、必ず Tp と Tb のどちらよりも短くなる。"
+      },
+      {
+        id: "NM009",
+        category: "核医学機器",
+        level: "初級",
+        multi: false,
+        question: "ガンマカメラのコリメータの材質として最も一般的に用いられるものはどれか。",
+        options: [
+          "鉛（またはタングステン）",
+          "アルミニウム",
+          "プラスチック",
+          "ヨウ化ナトリウム（NaI）",
+          "シリコン"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。ガンマ線を遮蔽して入射方向を制限するため原子番号・密度の高い鉛やタングステンを使う。",
+          "誤り。遮蔽能力が不足する（検出器カバーには使われる）。",
+          "誤り。ガンマ線を透過してしまう。",
+          "誤り。シンチレータ結晶の材質である。",
+          "誤り。半導体素子などに用いられる。"
+        ],
+        explanation: "コリメータは特定方向以外のガンマ線を吸収・除去するため、高原子番号の鉛やタングステンで作られる。"
+      },
+      {
+        id: "NM010",
+        category: "核医学臨床",
+        level: "中級",
+        multi: true,
+        question: "18F-FDG PET検査における生理的集積部位として正しいのはどれか。",
+        options: [
+          "大脳皮質",
+          "腎盂・膀胱（尿路系）",
+          "扁桃・咽頭リンパ組織",
+          "正常肺野",
+          "褐色脂肪組織（寒冷刺激時）"
+        ],
+        correct: [0, 1, 2, 4],
+        explanations: [
+          "正しい。脳はブドウ糖代謝が盛んなため強い生理的集積を示す。",
+          "正しい。FDGは腎糸球体で濾過され尿中に排泄される。",
+          "正しい。生理的な集積がしばしば認められる。",
+          "誤り。正常肺野の集積は非常に低い。",
+          "正しい。特に若年者や寒冷環境下で頸部〜縦隔に認められる。"
+        ],
+        explanation: "FDGはブドウ糖類似物質であり、脳や心筋、尿路排泄経路、褐色脂肪などに生理的集積を示す。"
+      },
+      {
+        id: "NM011",
+        category: "核医学化学",
+        level: "初級",
+        multi: false,
+        question: "99Mo-99mTcジェネレータから99mTcを溶出する際に用いる溶液はどれか。",
+        options: [
+          "生理食塩水（0.9% NaCl溶液）",
+          "蒸留水",
+          "エタノール",
+          "希塩酸",
+          "ブドウ糖液"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。過テクネチウム酸ナトリウム（Na99mTcO4）として溶出される。",
+          "誤り。浸透圧や溶出効率の観点から使用しない。",
+          "誤り。使用しない。",
+          "誤り。人体投与用溶出液として不適。",
+          "誤り。使用しない。"
+        ],
+        explanation: "アルミナカラムに吸着した99Moから壊変して生じた99mTcO4-を生理食塩水で溶出する。"
+      },
+      {
+        id: "NM012",
+        category: "核医学機器",
+        level: "中級",
+        multi: false,
+        question: "平行多孔型コリメータにおいて、線源からコリメータまでの距離が遠くなるとどうなるか。",
+        options: [
+          "空間分解能は低下し、感度はほぼ一定",
+          "空間分解能は向上し、感度は低下する",
+          "空間分解能・感度ともに向上する",
+          "空間分解能は一定で、感度は急激に低下する",
+          "画像が拡大される"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。距離に比例して幾何学的ボケが大きくなる一方、幾何学的効率（感度）はほぼ変わらない。",
+          "誤り。距離が離れると分解能は悪化する。",
+          "誤り。分解能は低下する。",
+          "誤り。平行多孔型では空気吸収を除けば感度は距離にほぼ依存しない。",
+          "誤り。拡大・縮小するのはピンホールやコンバージング・ダイバージング型である。"
+        ],
+        explanation: "平行多孔型コリメータでは、撮像時にできるだけ検出器を被写体に近づけることが高分解能化の鉄則である。"
+      },
+      {
+        id: "NM013",
+        category: "核医学技術",
+        level: "中級",
+        multi: true,
+        question: "骨シンチグラフィ（99mTc-MDP / HMDP）について正しいのはどれか。",
+        options: [
+          "投与から撮像まで通常2〜4時間待つ",
+          "撮像直前の排尿が重要である",
+          "骨芽細胞の活性や血流を反映する",
+          "投与後すぐに撮像する",
+          "金属類（ベルト・硬貨など）は陰性欠損の原因になる"
+        ],
+        correct: [0, 1, 2, 4],
+        explanations: [
+          "正しい。軟部組織のバックグラウンドが低下し骨集積が明瞭になるまで待機する。",
+          "正しい。膀胱内の放射能による骨盤部アーチファクトや遮蔽を防ぐ。",
+          "正しい。ハイドロキシアパタイトへの化学吸着と骨代謝・血流を反映する。",
+          "誤り。早期相は血流・血液プール評価には用いるが、骨相は2〜4時間後に行う。",
+          "正しい。ガンマ線が吸収されコールドスポット（欠損）を生じる。"
+        ],
+        explanation: "骨シンチグラフィでは2〜4時間後の骨相撮像前に必ず排尿を促し、体外の金属類を外す。"
+      },
+      {
+        id: "NM014",
+        category: "核医学物理",
+        level: "中級",
+        multi: false,
+        question: "PETで検出される消滅放射線のエネルギーと放出角度はどれか。",
+        options: [
+          "511 keV、約180度反対方向",
+          "140 keV、約180度反対方向",
+          "511 keV、約90度直交方向",
+          "1022 keV、約180度反対方向",
+          "364 keV、ランダム方向"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。電子と陽電子の静止質量エネルギー（各511 keV）が2本の光子となって約180度方向に放出される。",
+          "誤り。140 keVは99mTcのガンマ線エネルギー。",
+          "誤り。運動量保存則により約180度反対方向になる。",
+          "誤り。合計が1022 keVであり、1本あたりは511 keV。",
+          "誤り。364 keVは131Iの主ガンマ線エネルギー。"
+        ],
+        explanation: "陽電子消滅では511 keVの消滅ガンマ線が2本、ほぼ180度反対方向に同時放出される。"
+      },
+      {
+        id: "NM015",
+        category: "核医学臨床",
+        level: "上級",
+        multi: false,
+        question: "負荷心筋血流シンチグラフィにおいて、一過性虚血性内腔拡大（TID）が示唆する病態はどれか。",
+        options: [
+          "重症多枝病変や左主幹部病変（広範な心内膜下虚血）",
+          "正常心筋の生理的反応",
+          "右室肥大のみ",
+          "心膜液貯留",
+          "大動脈弁閉鎖不全症の否定"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。負荷時に広範な心内膜下虚血が生じ見かけ上左室内腔が拡大して見える現象で、重症冠動脈疾患を示唆する。",
+          "誤り。高リスク所見である。",
+          "誤り。左室全体の灌流バランス異常を反映する。",
+          "誤り。直接の指標ではない。",
+          "誤り。関連しない。"
+        ],
+        explanation: "相対的な血流分布だけでは見落としやすい重症3枝病変やLMT病変を捉える重要な補助指標である。"
+      },
+      {
+        id: "NM016",
+        category: "核医学機器",
+        level: "上級",
+        multi: true,
+        question: "PET検出器に用いられるシンチレータ結晶として正しいのはどれか。",
+        options: [
+          "LSO（Lu2SiO5:Ce）",
+          "LYSO",
+          "BGO（Bi4Ge3O12）",
+          "NaI(Tl)（標準の臨床専用PETリングとして）",
+          "GSO"
+        ],
+        correct: [0, 1, 2, 4],
+        explanations: [
+          "正しい。発光量が多く減衰時間が短いためTOF-PETに適している。",
+          "正しい。LSOと同様に高速・高発光量で現在の主流である。",
+          "正しい。実効原子番号・密度が高く511 keVの阻止能に優れる。",
+          "誤り。NaI(Tl)は密度・阻止能が低く主にガンマカメラ（SPECT）に用いられる。",
+          "正しい。減衰時間が短く臨床PETに使用されてきた結晶である。"
+        ],
+        explanation: "511 keVの高エネルギー光子を効率よく止めるため、PETには高密度・高実効原子番号の結晶が用いられる。"
+      },
+      {
+        id: "NM017",
+        category: "核医学生物",
+        level: "上級",
+        multi: false,
+        question: "核医学診療における内部被ばく線量評価で用いられる「預託実効線量」の積分期間は成人で何年か。",
+        options: [
+          "50年",
+          "1年",
+          "10年",
+          "30年",
+          "70年"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。成人は摂取後50年間、小児は70歳までの期間について積分する。",
+          "誤り。1年ではない。",
+          "誤り。10年ではない。",
+          "誤り。30年ではない。",
+          "誤り。70年は「70歳まで（小児の場合）」の年齢基準である。"
+        ],
+        explanation: "ICRPの定義により、預託線量の積分期間は作業者・成人で50年、公衆（小児）では70歳までである。"
+      },
+      {
+        id: "NM018",
+        category: "核医学技術",
+        level: "中級",
+        multi: false,
+        question: "123I-IMPや99mTc-ECDを用いた脳血流SPECTで、血管反応性を評価するために負荷する薬剤はどれか。",
+        options: [
+          "アセタゾラミド（ダイアモックス）",
+          "アデノシン",
+          "ドブタミン",
+          "フロセミド",
+          "カプトプリル"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。炭酸脱水酵素阻害薬であり、脳血管拡張能（脳循環予備能）の評価に用いる。",
+          "誤り。心筋血流負荷に用いる。",
+          "誤り。心筋負荷（交感神経β刺激）に用いる。",
+          "誤り。利尿レノグラフィに用いる。",
+          "誤り。腎血管性高血圧のレノグラフィ負荷に用いる。"
+        ],
+        explanation: "アセタゾラミド負荷により正常血管は拡張するが、すでに最大拡張している虚血領域は血流が増えず相対的低下（steal現象）を示す。"
+      },
+      {
+        id: "NM019",
+        category: "核医学臨床",
+        level: "中級",
+        multi: false,
+        question: "99mTc-MAG3を用いた利尿レノグラフィで、閉塞性水腎症と非閉塞性（機能的）拡張の鑑別に投与する薬剤はどれか。",
+        options: [
+          "フロセミド",
+          "アトロピン",
+          "グルカゴン",
+          "インスリン",
+          "ヘパリン"
+        ],
+        correct: [0],
+        explanations: [
+          "正しい。ループ利尿薬のフロセミド投与により尿量を増やし、腎盂からの洗い出し（washout）を確認する。",
+          "誤り。抗コリン薬であり使用しない。",
+          "誤り。消化管運動抑制などに用いる。",
+          "誤り。使用しない。",
+          "誤り。抗凝固薬である。"
+        ],
+        explanation: "非閉塞性拡張ではフロセミド投与後に速やかに放射能が洗い出されるが、真の機械的閉塞では停滞が続く。"
+      },
+      {
+        id: "NM020",
+        category: "核医学化学",
+        level: "上級",
+        multi: true,
+        question: "放射性医薬品の品質管理項目として重要なものはどれか。",
+        options: [
+          "放射性核種純度",
+          "放射化学的純度",
+          "無菌性・発熱性物質（エンドトキシン）試験",
+          "pHおよび外観",
+          "患者の体重測定"
+        ],
+        correct: [0, 1, 2, 3],
+        explanations: [
+          "正しい。目的核種以外の不純核種（例：99mTc溶出液中の99Mo混入など）の割合を確認する。",
+          "正しい。目的化学形以外の遊離核種や加水分解物などの割合を確認する。",
+          "正しい。注射剤として安全に投与するために不可欠である。",
+          "正しい。製剤の安定性や安全性に関わる基本検査である。",
+          "誤り。投与量決定には重要だが、医薬品の品質管理項目ではない。"
+        ],
+        explanation: "放射性医薬品は放射線特性（核種純度・放射化学的純度）と一般注射剤としての品質（無菌性・エンドトキシン・pHなど）の両方を満たす必要がある。"
       }
     ];
 
-    const questions = Array.isArray(window.NM_QUESTIONS) && window.NM_QUESTIONS.length > 0
-      ? window.NM_QUESTIONS
-      : DEFAULT_QUESTIONS;
-
     let progress = loadProgress();
-    let filtered = [...questions];
+    let view = "cover"; // "cover" | "quiz" | "finish"
+    let sessionList = [];
     let currentIndex = 0;
     let selectedSet = new Set();
     let submitted = false;
+    let sessionCorrectCount = 0;
+
+    let settings = {
+      category: "ALL",
+      level: "ALL",
+      target: "ALL",
+      order: "SEQ",
+      limit: "ALL"
+    };
 
     function loadProgress() {
       try {
@@ -374,108 +740,143 @@
       } catch {}
     }
 
-    function initFilters() {
-      const catSelect = document.getElementById("categoryFilter");
-      const categories = [...new Set(questions.map(q => q.category))];
-      categories.forEach(cat => {
-        const opt = document.createElement("option");
-        opt.value = cat;
-        opt.textContent = cat;
-        catSelect.appendChild(opt);
+    function getFilteredQuestions() {
+      let list = QUESTIONS.filter(q => {
+        const catOk = settings.category === "ALL" || q.category === settings.category;
+        const lvlOk = settings.level === "ALL" || q.level === settings.level;
+        const p = progress[q.id];
+        let targetOk = true;
+        if (settings.target === "WRONG") {
+          targetOk = Boolean(p && p.wrongCount > 0);
+        } else if (settings.target === "UNSOLVED") {
+          targetOk = !p || !p.lastCorrect;
+        }
+        return catOk && lvlOk && targetOk;
       });
 
-      catSelect.addEventListener("change", applyFilters);
-      document.getElementById("modeFilter").addEventListener("change", applyFilters);
-      document.getElementById("resetStatsBtn").addEventListener("click", () => {
-        progress = {};
-        saveProgress();
-        applyFilters();
-      });
+      if (settings.order === "RANDOM") {
+        list = [...list].sort(() => Math.random() - 0.5);
+      }
+
+      if (settings.limit !== "ALL") {
+        list = list.slice(0, Number(settings.limit));
+      }
+      return list;
     }
 
-    function applyFilters() {
-      const cat = document.getElementById("categoryFilter").value;
-      const mode = document.getElementById("modeFilter").value;
-
-      filtered = questions.filter(q => {
-        const catOk = cat === "ALL" || q.category === cat;
-        const modeOk = mode === "ALL" || (progress[q.id] && progress[q.id].wrongCount > 0);
-        return catOk && modeOk;
-      });
-
+    function startQuiz() {
+      const list = getFilteredQuestions();
+      if (list.length === 0) {
+        alert("選択した条件に一致する問題がありません。条件を変更してください。");
+        return;
+      }
+      sessionList = list;
       currentIndex = 0;
       selectedSet = new Set();
       submitted = false;
-      updateStats();
+      sessionCorrectCount = 0;
+      view = "quiz";
       render();
     }
 
-    function updateStats() {
+    function renderCover() {
+      const total = QUESTIONS.length;
       const solved = Object.values(progress).filter(p => p.lastCorrect).length;
-      document.getElementById("statsText").textContent =
-        `全${questions.length}問中 ${solved}問を直近正解（表示中：${filtered.length}問）`;
+      const wrong = Object.values(progress).filter(p => p.wrongCount > 0).length;
+      const rate = total > 0 ? Math.round((solved / total) * 100) : 0;
+
+      const categories = [...new Set(QUESTIONS.map(q => q.category))];
+      const levels = ["初級", "中級", "上級", "超難問"].filter(l => QUESTIONS.some(q => q.level === l));
+      const matchedCount = getFilteredQuestions().length;
+
+      return `
+        <div class="cover-hero">
+          <span class="cover-tag">NUCLEAR MEDICINE QUIZ</span>
+          <h1>核医学クイズマスター</h1>
+          <p>分野・難易度・出題数を選んで学習スタート！単一選択＆複数選択対応</p>
+        </div>
+
+        <div class="card">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-num">${total}</div>
+              <div class="stat-label">収録問題数</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${solved}</div>
+              <div class="stat-label">正解済み</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${rate}%</div>
+              <div class="stat-label">達成率（要復習 ${wrong}）</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="selCategory">分野（カテゴリー）</label>
+              <select id="selCategory">
+                <option value="ALL" ${settings.category === "ALL" ? "selected" : ""}>すべての分野（${total}問）</option>
+                ${categories.map(c => {
+                  const cnt = QUESTIONS.filter(q => q.category === c).length;
+                  return `<option value="${escapeHtml(c)}" ${settings.category === c ? "selected" : ""}>${escapeHtml(c)}（${cnt}問）</option>`;
+                }).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="selLevel">難易度（レベル）</label>
+              <select id="selLevel">
+                <option value="ALL" ${settings.level === "ALL" ? "selected" : ""}>すべての難易度</option>
+                ${levels.map(l => `<option value="${escapeHtml(l)}" ${settings.level === l ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="selTarget">出題対象</label>
+              <select id="selTarget">
+                <option value="ALL" ${settings.target === "ALL" ? "selected" : ""}>すべての問題</option>
+                <option value="UNSOLVED" ${settings.target === "UNSOLVED" ? "selected" : ""}>未正解の問題のみ</option>
+                <option value="WRONG" ${settings.target === "WRONG" ? "selected" : ""}>間違えた問題のみ</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="selOrder">出題順</label>
+              <select id="selOrder">
+                <option value="SEQ" ${settings.order === "SEQ" ? "selected" : ""}>問題番号順</option>
+                <option value="RANDOM" ${settings.order === "RANDOM" ? "selected" : ""}>ランダム（シャッフル）</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="selLimit">出題数</label>
+              <select id="selLimit">
+                <option value="ALL" ${settings.limit === "ALL" ? "selected" : ""}>条件に合う全問</option>
+                <option value="5" ${settings.limit === "5" ? "selected" : ""}>5問だけ</option>
+                <option value="10" ${settings.limit === "10" ? "selected" : ""}>10問</option>
+                <option value="20" ${settings.limit === "20" ? "selected" : ""}>20問</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="primary full" id="startBtn">
+            スタート（対象：${matchedCount}問）
+          </button>
+
+          <div class="cover-footer">
+            <span>※成績はブラウザに自動保存されます</span>
+            <button type="button" class="link-btn" id="resetBtn">学習記録をリセット</button>
+          </div>
+        </div>
+      `;
     }
 
-    function toggleOption(idx, isMulti) {
-      if (submitted) return;
-      if (isMulti) {
-        if (selectedSet.has(idx)) selectedSet.delete(idx);
-        else selectedSet.add(idx);
-      } else {
-        selectedSet = new Set([idx]);
-      }
-      render();
-    }
-
-    function checkAnswer(q) {
-      if (selectedSet.size === 0) return;
-      submitted = true;
-      const chosen = [...selectedSet].sort((a, b) => a - b);
-      const ans = [...q.correct].sort((a, b) => a - b);
-      const isCorrect = chosen.length === ans.length && chosen.every((v, i) => v === ans[i]);
-
-      const prev = progress[q.id] || { wrongCount: 0, lastCorrect: false };
-      progress[q.id] = {
-        wrongCount: isCorrect ? 0 : prev.wrongCount + 1,
-        lastCorrect: isCorrect
-      };
-      saveProgress();
-      updateStats();
-      render();
-    }
-
-    function nextQuestion() {
-      if (currentIndex < filtered.length - 1) {
-        currentIndex += 1;
-        selectedSet = new Set();
-        submitted = false;
-        render();
-      }
-    }
-
-    function prevQuestion() {
-      if (currentIndex > 0) {
-        currentIndex -= 1;
-        selectedSet = new Set();
-        submitted = false;
-        render();
-      }
-    }
-
-    function render() {
-      const area = document.getElementById("quizArea");
-      if (filtered.length === 0) {
-        area.innerHTML = `
-          <div class="card">
-            <p class="question">条件に一致する問題がありません。</p>
-            <p class="sub">フィルターを変更するか、「記録リセット」を押してください。</p>
-          </div>`;
-        return;
-      }
-
-      const q = filtered[currentIndex];
+    function renderQuiz() {
+      const q = sessionList[currentIndex];
       const isMulti = Boolean(q.multi);
       const ansSet = new Set(q.correct);
+      const pct = Math.round(((currentIndex + (submitted ? 1 : 0)) / sessionList.length) * 100);
 
       const chosen = [...selectedSet].sort((a, b) => a - b);
       const ans = [...q.correct].sort((a, b) => a - b);
@@ -517,10 +918,23 @@
           </div>`;
       }
 
-      area.innerHTML = `
+      const isLast = currentIndex === sessionList.length - 1;
+
+      return `
+        <div class="topbar">
+          <button type="button" id="backCoverBtn">← 表紙へ戻る</button>
+          <span style="font-size:0.86rem;color:var(--muted);font-weight:700;">
+            ${currentIndex + 1} / ${sessionList.length} 問目
+          </span>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+
         <div class="card">
           <div class="meta">
-            <span>第 ${currentIndex + 1} / ${filtered.length} 問（${escapeHtml(q.id)}）</span>
+            <span class="badge">${escapeHtml(q.id)}</span>
             <span class="badge">${escapeHtml(q.category)}</span>
             <span class="badge">${escapeHtml(q.level)}</span>
             <span class="badge ${isMulti ? "multi" : ""}">${isMulti ? "複数選択" : "単一選択"}</span>
@@ -529,22 +943,117 @@
           <div class="options">${optionsHtml}</div>
           <div class="actions">
             <button type="button" id="prevBtn" ${currentIndex === 0 ? "disabled" : ""}>前へ</button>
-            <div style="display:flex;gap:8px;">
+            <div>
               ${!submitted
                 ? `<button type="button" class="primary" id="submitBtn" ${selectedSet.size === 0 ? "disabled" : ""}>解答する</button>`
-                : `<button type="button" class="primary" id="nextBtn" ${currentIndex === filtered.length - 1 ? "disabled" : ""}>次の問題</button>`
+                : `<button type="button" class="primary" id="nextBtn">${isLast ? "結果を見る" : "次の問題"}</button>`
               }
             </div>
           </div>
           ${resultHtml}
-        </div>`;
+        </div>
+      `;
+    }
 
-      area.querySelectorAll(".opt").forEach(btn => {
-        btn.addEventListener("click", () => toggleOption(Number(btn.dataset.idx), isMulti));
-      });
-      document.getElementById("prevBtn")?.addEventListener("click", prevQuestion);
-      document.getElementById("submitBtn")?.addEventListener("click", () => checkAnswer(q));
-      document.getElementById("nextBtn")?.addEventListener("click", nextQuestion);
+    function renderFinish() {
+      const total = sessionList.length;
+      const rate = total > 0 ? Math.round((sessionCorrectCount / total) * 100) : 0;
+      return `
+        <div class="card" style="text-align:center;padding:28px 20px;">
+          <span class="badge" style="margin-bottom:10px;display:inline-block;">RESULT</span>
+          <h2 style="margin:6px 0 8px;">お疲れさまでした！</h2>
+          <p style="color:var(--muted);margin:0 0 18px;">今回の演習結果</p>
+          <div style="font-size:2.2rem;font-weight:800;color:var(--primary);margin-bottom:6px;">
+            ${sessionCorrectCount} / ${total} 問正解
+          </div>
+          <div style="font-size:1rem;color:var(--muted);margin-bottom:22px;">
+            正答率 ${rate}%
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="primary full" id="retryBtn">同じ条件でもう一度解く</button>
+            <button type="button" class="full" id="toCoverBtn">表紙（条件選択）へ戻る</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (view === "cover") {
+        app.innerHTML = renderCover();
+        document.getElementById("selCategory").addEventListener("change", e => { settings.category = e.target.value; render(); });
+        document.getElementById("selLevel").addEventListener("change", e => { settings.level = e.target.value; render(); });
+        document.getElementById("selTarget").addEventListener("change", e => { settings.target = e.target.value; render(); });
+        document.getElementById("selOrder").addEventListener("change", e => { settings.order = e.target.value; render(); });
+        document.getElementById("selLimit").addEventListener("change", e => { settings.limit = e.target.value; render(); });
+        document.getElementById("startBtn").addEventListener("click", startQuiz);
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          progress = {};
+          saveProgress();
+          render();
+        });
+      } else if (view === "quiz") {
+        app.innerHTML = renderQuiz();
+        const q = sessionList[currentIndex];
+        const isMulti = Boolean(q.multi);
+
+        document.getElementById("backCoverBtn").addEventListener("click", () => { view = "cover"; render(); });
+        app.querySelectorAll(".opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (submitted) return;
+            const idx = Number(btn.dataset.idx);
+            if (isMulti) {
+              if (selectedSet.has(idx)) selectedSet.delete(idx);
+              else selectedSet.add(idx);
+            } else {
+              selectedSet = new Set([idx]);
+            }
+            render();
+          });
+        });
+
+        document.getElementById("prevBtn")?.addEventListener("click", () => {
+          if (currentIndex > 0) {
+            currentIndex -= 1;
+            selectedSet = new Set();
+            submitted = false;
+            render();
+          }
+        });
+
+        document.getElementById("submitBtn")?.addEventListener("click", () => {
+          if (selectedSet.size === 0) return;
+          submitted = true;
+          const chosen = [...selectedSet].sort((a, b) => a - b);
+          const ans = [...q.correct].sort((a, b) => a - b);
+          const isCorrect = chosen.length === ans.length && chosen.every((v, i) => v === ans[i]);
+          if (isCorrect) sessionCorrectCount += 1;
+
+          const prev = progress[q.id] || { wrongCount: 0, lastCorrect: false };
+          progress[q.id] = {
+            wrongCount: isCorrect ? 0 : prev.wrongCount + 1,
+            lastCorrect: isCorrect
+          };
+          saveProgress();
+          render();
+        });
+
+        document.getElementById("nextBtn")?.addEventListener("click", () => {
+          if (currentIndex < sessionList.length - 1) {
+            currentIndex += 1;
+            selectedSet = new Set();
+            submitted = false;
+            render();
+          } else {
+            view = "finish";
+            render();
+          }
+        });
+      } else if (view === "finish") {
+        app.innerHTML = renderFinish();
+        document.getElementById("retryBtn").addEventListener("click", startQuiz);
+        document.getElementById("toCoverBtn").addEventListener("click", () => { view = "cover"; render(); });
+      }
     }
 
     function escapeHtml(str) {
@@ -555,8 +1064,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    initFilters();
-    applyFilters();
+    render();
   </script>
 </body>
 </html>
